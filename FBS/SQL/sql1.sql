@@ -236,3 +236,37 @@ FROM Department d
 LEFT JOIN Employee e
 ON d.Dept_ID = e.Dept_ID
 GROUP BY d.Dept_Name;
+
+
+
+CREATE TABLE Salary_History (
+    Emp_ID INT,
+    Emp_Name VARCHAR(50),
+    Old_Salary INT,
+    New_Salary INT
+);
+
+
+DELIMITER $$
+
+CREATE TRIGGER salary_update
+AFTER UPDATE ON Employee
+FOR EACH ROW
+BEGIN
+    INSERT INTO Salary_History
+    VALUES (
+        OLD.Emp_ID,
+        OLD.Emp_Name,
+        OLD.Salary,
+        NEW.Salary
+    );
+END $$
+
+DELIMITER ;
+
+
+UPDATE Employee
+SET Salary = 50000
+WHERE Emp_ID = 1;
+
+SELECT * FROM Salary_History;
